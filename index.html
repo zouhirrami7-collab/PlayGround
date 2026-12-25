@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>مهمّة العصافير</title>
+  <style>
+    :root { --ink:#173f35; --cream:#fff8dc; --gold:#f6c84a; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Tahoma,Arial,sans-serif; background:#8ed2b2; }
+    #game { position:relative; width:100%; height:100%; overflow:hidden; touch-action:none; background:linear-gradient(#91d8e8 0 58%,#69bd78 58% 66%,#79c768 66% 100%); }
+    #game:before { content:""; position:absolute; inset:0 0 42% 0; background:radial-gradient(circle at 82% 18%,#fff7b0 0 28px,#ffe56d 29px 42px,transparent 43px),radial-gradient(ellipse at 12% 28%,rgba(255,255,255,.9) 0 30px,transparent 31px),radial-gradient(ellipse at 18% 28%,rgba(255,255,255,.75) 0 45px,transparent 46px); }
+    .cloud { position:absolute; width:90px; height:24px; border-radius:30px; background:rgba(255,255,255,.72); filter:blur(.2px); }
+    .cloud:before,.cloud:after { content:""; position:absolute; border-radius:50%; background:inherit; }
+    .cloud:before { width:38px;height:38px;left:12px;bottom:5px }.cloud:after{width:48px;height:48px;right:10px;bottom:2px}
+    .hill { position:absolute; bottom:34%; width:55%; height:24%; border-radius:50% 50% 0 0; background:#56a96a; }
+    .hill.left { left:-18% }.hill.right { right:-20%;bottom:31%;background:#4da161 }
+    .house { position:absolute; left:8%; bottom:23%; width:150px; height:105px; background:#f5d58a; border:4px solid #6d4a35; border-radius:4px; box-shadow:0 8px 0 rgba(35,99,49,.12); }
+    .house:before { content:""; position:absolute; left:-18px; top:-55px; width:178px; height:70px; background:#bd6a4b; clip-path:polygon(50% 0,100% 80%,96% 100%,4% 100%,0 80%); }
+    .door { position:absolute; right:20px; bottom:0; width:44px;height:72px;background:#7b9b66;border:3px solid #6d4a35;border-radius:22px 22px 0 0 }.window{position:absolute;left:20px;bottom:48px;width:45px;height:38px;background:#77b7c5;border:4px solid #fff6c9}
+    .tree { position:absolute; right:11%; bottom:28%; width:32px;height:150px;background:#8d5b38;border-radius:12px }.tree:before{content:"";position:absolute;width:150px;height:150px;left:-59px;bottom:65px;border-radius:50%;background:#3d8c50;box-shadow:-35px 20px 0 #4e9c58,40px 20px 0 #347d49}
+    #hud { position:absolute; z-index:20; top:max(14px,env(safe-area-inset-top)); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; direction:ltr; pointer-events:none; }
+    .card { background:rgba(255,248,220,.94); border:3px solid var(--ink); border-radius:18px; box-shadow:0 5px 0 rgba(23,63,53,.18); color:var(--ink); padding:9px 14px; font-weight:900; }
+    #score { font-size:23px }.label { font-size:12px; opacity:.72; display:block }.count { direction:ltr }
+    #meter { width:130px;height:18px;border:3px solid var(--ink);border-radius:12px;padding:3px;background:#dff1da }.meter-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#7dcf55,#ffd45a);transition:width .25s}
+    #birdArea { position:absolute; inset:0; z-index:10; }
+    .bird { position:absolute; width:74px;height:58px; cursor:pointer; filter:drop-shadow(0 5px 3px rgba(31,73,48,.18)); transform-origin:center; will-change:left,top,transform; }
+    .bird:before { content:""; position:absolute; width:54px;height:44px;left:8px;top:7px;border-radius:54% 48% 48% 50%;background:var(--bird,#d79b42);border:2px solid rgba(95,68,38,.35); }
+    .head { position:absolute; width:34px;height:34px;right:2px;top:2px;border-radius:50%;background:var(--bird,#d79b42);border:2px solid rgba(95,68,38,.25);z-index:2 }.head:after{content:"";position:absolute;width:7px;height:7px;right:7px;top:8px;border-radius:50%;background:#26332d}.beak{position:absolute;z-index:3;right:-12px;top:16px;width:18px;height:12px;background:#e99a3d;clip-path:polygon(0 0,100% 50%,0 100%)}
+    .wing { position:absolute; z-index:3; width:38px;height:27px;left:7px;top:20px;border-radius:60% 40% 60% 50%;background:var(--wing,#9d6a38);border:2px solid rgba(95,68,38,.25);transform-origin:right center;animation:flap .22s ease-in-out infinite alternate }.tail{position:absolute;left:-5px;top:28px;width:24px;height:21px;background:var(--wing,#9d6a38);clip-path:polygon(100% 20%,0 0,18% 100%,100% 75%)}
+    @keyframes flap { from{transform:rotate(18deg)} to{transform:rotate(-35deg)} }
+    .feather { position:absolute; z-index:30; pointer-events:none; width:10px;height:18px;border-radius:80% 20% 80% 20%;background:#f6c84a;animation:fly .7s ease-out forwards }
+    @keyframes fly { to{transform:translate(var(--dx),var(--dy)) rotate(250deg);opacity:0} }
+    #start,#end { position:absolute; z-index:50; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(41,112,83,.28); backdrop-filter:blur(3px); }
+    .panel { width:min(420px,calc(100% - 36px)); text-align:center; background:var(--cream); border:5px solid var(--ink); border-radius:28px; box-shadow:0 12px 0 rgba(23,63,53,.2); padding:26px 22px 22px; color:var(--ink); }
+    .panel h1 { margin:0 0 8px;font-size:38px }.panel p{margin:6px 0 18px;font-size:17px}.bigbird{font-size:72px;display:block;margin-bottom:-10px}
+    button { border:0; border-radius:16px; background:#ef8d3c; color:white; border:4px solid #173f35; box-shadow:0 6px 0 #173f35; padding:13px 28px; font-size:21px;font-family:inherit;font-weight:900;cursor:pointer }button:active{transform:translateY(4px);box-shadow:0 2px 0 #173f35}
+    #toast { position:absolute; z-index:40; left:50%; top:26%; transform:translate(-50%,0); background:#fff8dc;color:#173f35;border:3px solid #173f35;border-radius:14px;padding:8px 14px;font-weight:900;opacity:0;transition:.25s }
+    #toast.show{opacity:1;top:22%}
+  </style>
+</head>
+<body>
+<div id="game">
+  <div class="cloud" style="left:27%;top:19%"></div><div class="cloud" style="left:65%;top:31%;transform:scale(.7)"></div>
+  <div class="hill left"></div><div class="hill right"></div>
+  <div class="house"><div class="window"></div><div class="door"></div></div><div class="tree"></div>
+  <div id="hud">
+    <div class="card"><span class="label">العصافير</span><span class="count"><b id="score">0</b> / <span id="goal">12</span></span></div>
+    <div class="card"><span class="label">الوقت</span><b id="time">30</b></div>
+  </div>
+  <div id="birdArea"></div><div id="toast">رائع! 🪶</div>
+  <div id="start"><div class="panel"><span class="bigbird">🐦</span><h1>مهمّة العصافير</h1><p>اضغط على العصافير قبل نفاد الوقت!</p><button id="play">ابدأ اللعب</button></div></div>
+  <div id="end" hidden><div class="panel"><span class="bigbird" id="endIcon">🌟</span><h1 id="endTitle">رائع!</h1><p id="endText"></p><button id="again">العب مجددًا</button></div></div>
+</div>
+<script>
+const game=document.querySelector('#game'), area=document.querySelector('#birdArea'), scoreEl=document.querySelector('#score'), timeEl=document.querySelector('#time'), goalEl=document.querySelector('#goal'), end=document.querySelector('#end');
+let score=0, time=30, goal=12, birds=[], timer=null, active=false, id=0;
+const colors=[['#d79b42','#9d6a38'],['#6aa7c8','#3f718f'],['#df8067','#99513f'],['#e8cf66','#a99a4b']];
+function birdHTML(){return `<div class="tail"></div><div class="wing"></div><div class="head"></div><div class="beak"></div>`}
+function spawn(){
+  if(!active||birds.length>=Math.min(8,3+Math.floor(score/4))) return;
+  const el=document.createElement('div'); el.className='bird'; el.innerHTML=birdHTML();
+  const c=colors[Math.floor(Math.random()*colors.length)]; el.style.setProperty('--bird',c[0]);el.style.setProperty('--wing',c[1]);
+  let b={el,x:Math.random()*(innerWidth-90),y:Math.random()*Math.max(180,innerHeight*.55)+70,vx:(Math.random()<.5?-1:1)*(70+Math.random()*75),vy:(Math.random()-.5)*70,age:0,id:id++};
+  el.style.left=b.x+'px';el.style.top=b.y+'px';area.appendChild(el);birds.push(b);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();catchBird(b)}, {passive:false});
+}
+function catchBird(b){
+  if(!active||!birds.includes(b))return;
+  const r=b.el.getBoundingClientRect(); score++;scoreEl.textContent=score;
+  for(let i=0;i<7;i++){let f=document.createElement('i');f.className='feather';f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top+r.height/2)+'px';f.style.setProperty('--dx',(Math.random()*160-80)+'px');f.style.setProperty('--dy',(Math.random()*120-90)+'px');game.appendChild(f);setTimeout(()=>f.remove(),700)}
+  b.el.remove();birds.splice(birds.indexOf(b),1);
+  if(score>=goal){finish(true);return}
+  if(score%3===0){toast()}spawn();
+}
+function toast(){const t=document.querySelector('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),650)}
+function start(){
+  score=0;time=30;goal=12;active=true;scoreEl.textContent='0';timeEl.textContent='30';goalEl.textContent='12';document.querySelector('#start').hidden=true;end.hidden=true;birds.forEach(b=>b.el.remove());birds=[];
+  for(let i=0;i<4;i++)spawn();clearInterval(timer);timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish(false)},1000);last=performance.now();requestAnimationFrame(loop);
+}
+let last=0;
+function loop(now){if(!active)return;let dt=Math.min(.03,(now-last)/1000||.016);last=now;
+  birds.forEach(b=>{b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt+Math.sin(b.age*4+b.id)*18*dt;if(b.x<-80||b.x>innerWidth-10)b.vx*=-1;if(b.y<70||b.y>innerHeight*.66)b.vy*=-1;if(b.y>innerHeight*.68)b.y=innerHeight*.68;b.el.style.left=b.x+'px';b.el.style.top=b.y+'px';b.el.style.transform=`scaleX(${b.vx<0?-1:1})`});
+  if(Math.random()<.025)spawn();requestAnimationFrame(loop)
+}
+function finish(win){active=false;clearInterval(timer);birds.forEach(b=>b.el.remove());birds=[];end.hidden=false;document.querySelector('#endIcon').textContent=win?'🌟':'⏰';document.querySelector('#endTitle').textContent=win?'فزت!':'انتهى الوقت';document.querySelector('#endText').textContent=win?`جمعت ${score} عصفورة في المهمة!`:`جمعت ${score} من ${goal} عصفورة. حاول مجددًا!`}
+document.querySelector('#play').addEventListener('click',start);document.querySelector('#again').addEventListener('click',start);
+</script>
+</body>
+</html>
